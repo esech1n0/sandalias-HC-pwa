@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import { loginAction, AuthActionResponse } from "@/actions/auth";
 import { Lock, User, AlertCircle, ArrowRight } from "lucide-react";
 import { PasswordVisibilityToggle } from "@/components/PasswordVisibilityToggle";
+import { Snowfall, SantaHat, LOGO_HAT_CLASS } from "@/components/christmas/ChristmasDecor";
+import { useChristmas } from "@/lib/seasonal/useChristmas";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState<AuthActionResponse | null, FormData>(
@@ -12,6 +14,7 @@ export default function LoginPage() {
   );
   // La contraseña permanece visible hasta que el usuario vuelva a pulsar el ojo
   const [showPassword, setShowPassword] = useState(false);
+  const { active: christmas } = useChristmas();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("hc-theme");
@@ -37,6 +40,9 @@ export default function LoginPage() {
       {/* Capa de contraste sobre el fondo difuminado */}
       <div className="absolute inset-0 -z-10 bg-black/25 dark:bg-black/60" />
 
+      {/* Nieve navideña (solo en temporada y si está activada) */}
+      {christmas && <Snowfall position="absolute" variant="white" />}
+
       {/* Tarjeta de Login */}
       <div className="w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border-2 border-[#9da101] dark:border-slate-800 overflow-hidden relative z-10">
         {/* Banner Superior con color de marca #cfd500 y logo nuevo */}
@@ -44,14 +50,19 @@ export default function LoginPage() {
           className="p-6 text-center text-black border-b border-black/10 flex flex-col items-center justify-center"
           style={{ backgroundColor: "#cfd500" }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/logo.png"
-            alt="Logo"
-            className="h-16 max-w-[220px] w-auto object-contain drop-shadow-sm mx-auto"
-          />
+          <div className="relative inline-block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.png"
+              alt="Logo"
+              className="h-16 max-w-[220px] w-auto object-contain drop-shadow-sm mx-auto"
+            />
+            {christmas && (
+              <SantaHat className={LOGO_HAT_CLASS} />
+            )}
+          </div>
           <p className="text-xs font-bold opacity-80 mt-2">
-            Punto de Venta — HC Venta
+            {christmas ? "¡Felices fiestas! · " : ""}Punto de Venta — HC Venta
           </p>
         </div>
 

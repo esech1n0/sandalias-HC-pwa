@@ -199,6 +199,54 @@ canvas {
   }
 }
 
+/* ==============================================================================
+   Decoración navideña (temporada 1 dic – 6 ene, desactivable en Configuración)
+   ============================================================================== */
+.hc-snowfall {
+  --hc-snow-color: rgba(148, 163, 184, 0.85);
+  z-index: 0;
+}
+[data-theme="dark"] .hc-snowfall,
+.hc-snowfall.hc-snow-white {
+  --hc-snow-color: #ffffff;
+}
+
+.hc-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: var(--hc-snow-color);
+  box-shadow: 0 0 4px var(--hc-snow-color);
+  animation-name: hc-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes hc-snow-fall {
+  0% { transform: translate3d(0, -2vh, 0); }
+  50% { transform: translate3d(var(--hc-drift, 0px), 50vh, 0); }
+  100% { transform: translate3d(0, 105vh, 0); }
+}
+
+.hc-light {
+  animation: hc-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes hc-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-snowfall {
+    display: none;
+  }
+  .hc-light {
+    animation: none;
+  }
+}
+
 /* Oculta el botón nativo de "mostrar contraseña" de Edge para no duplicar el ojo */
 input::-ms-reveal,
 input::-ms-clear {

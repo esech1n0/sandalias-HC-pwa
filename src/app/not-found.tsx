@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Home, Package } from "lucide-react";
+import { Snowfall } from "@/components/christmas/ChristmasDecor";
+import { useChristmas } from "@/lib/seasonal/useChristmas";
 
 export default function NotFound() {
+  const { active: christmas } = useChristmas();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
 
@@ -61,6 +64,8 @@ export default function NotFound() {
       </header>
 
       {/* Contenido Principal con estructura de 2 columnas inspirada en la captura */}
+      {christmas && <Snowfall position="fixed" />}
+
       <main className="flex-1 flex items-center justify-center px-6 py-6 md:py-10">
         <div className="w-full max-w-5xl mx-auto flex flex-col-reverse lg:flex-row items-center justify-center gap-8 lg:gap-12">
           {/* Columna Izquierda: Textos y Botones */}
@@ -121,6 +126,7 @@ export default function NotFound() {
                 }`}
               >
                 Sandalias y Pantuflas HC • Punto de Venta
+                {christmas && " • ¡Felices fiestas! 🎄"}
               </p>
             </div>
           </div>

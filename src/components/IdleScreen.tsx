@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
+import { Snowfall } from "./christmas/ChristmasDecor";
+import { useChristmas } from "@/lib/seasonal/useChristmas";
 
 interface IdleScreenProps {
   /**
@@ -19,6 +21,7 @@ export function IdleScreen({ timeoutMs = DEFAULT_TIMEOUT_MS }: IdleScreenProps) 
   const isIdleRef = useRef(false);
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityTimeRef = useRef<number>(0);
+  const { active: christmas } = useChristmas();
 
   // 1. Detección y sincronización en tiempo real del tema (Claro / Oscuro)
   useEffect(() => {
@@ -148,7 +151,9 @@ export function IdleScreen({ timeoutMs = DEFAULT_TIMEOUT_MS }: IdleScreenProps) 
         backgroundColor: isDark ? "#121212" : "#ffffff",
       }}
     >
-      <div className="relative flex flex-col items-center justify-center p-6">
+      {christmas && <Snowfall position="fixed" />}
+
+      <div className="relative z-10 flex flex-col items-center justify-center p-6">
         {/* Resplandor suave decorativo de fondo */}
         <div
           className={`absolute -inset-8 rounded-full filter blur-3xl opacity-25 pointer-events-none transition-all duration-700 ${isDark ? "bg-[#cfd500]/25" : "bg-[#cfd500]/35"
@@ -166,6 +171,16 @@ export function IdleScreen({ timeoutMs = DEFAULT_TIMEOUT_MS }: IdleScreenProps) 
             className="w-40 sm:w-52 md:w-60 h-auto object-contain select-none pointer-events-none drop-shadow-2xl"
           />
         </div>
+
+        {christmas && (
+          <p
+            className={`relative z-10 mt-6 text-lg sm:text-xl font-black tracking-wide ${
+              isDark ? "text-slate-100" : "text-slate-800"
+            }`}
+          >
+            ¡Felices fiestas! 🎄
+          </p>
+        )}
       </div>
     </div>
   );

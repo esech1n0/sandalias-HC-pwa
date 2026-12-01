@@ -23,6 +23,8 @@ import {
 import { logoutAction } from "@/actions/auth";
 import { useAppUpdate } from "@/lib/pwa/useAppUpdate";
 import { BottomNav } from "./BottomNav";
+import { ChristmasGarland, SantaHat, LOGO_HAT_CLASS } from "./christmas/ChristmasDecor";
+import { useChristmas } from "@/lib/seasonal/useChristmas";
 
 interface NotificationItem {
   id: string;
@@ -55,6 +57,7 @@ export function Header({
   const [hasMarkedAllRead, setHasMarkedAllRead] = useState(false);
 
   const { hasUpdate, isUpdating, applyUpdate, checkForUpdate } = useAppUpdate();
+  const { active: christmas } = useChristmas();
 
   const isEmp = isEmployee ?? (userName?.toLowerCase() === "empleado");
 
@@ -145,12 +148,17 @@ export function Header({
             className="flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer py-1"
             aria-label="Sandalias HC"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo.png"
-              alt="Sandalias HC"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform hover:scale-105"
-            />
+            <span className="relative inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo.png"
+                alt="Sandalias HC"
+                className="h-10 sm:h-12 w-auto object-contain transition-transform hover:scale-105"
+              />
+              {christmas && (
+                <SantaHat className={LOGO_HAT_CLASS} />
+              )}
+            </span>
           </Link>
 
           {/* Extremo Derecho: Icono de Notificaciones con Indicador Visual */}
@@ -172,6 +180,9 @@ export function Header({
             </button>
           </div>
         </div>
+
+        {/* Guirnalda navideña colgando bajo el header (no bloquea clics) */}
+        {christmas && <ChristmasGarland className="absolute inset-x-0 top-full" />}
       </header>
 
       {/* Drawer Menú Hamburguesa con animación de deslizamiento */}
@@ -197,12 +208,17 @@ export function Header({
             style={{ backgroundColor: "#cfd500" }}
           >
             <div className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo.png"
-                alt="Logo HC"
-                className="h-9 w-auto object-contain drop-shadow-xs"
-              />
+              <span className="relative inline-block shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo.png"
+                  alt="Logo HC"
+                  className="h-9 w-auto object-contain drop-shadow-xs"
+                />
+                {christmas && (
+                  <SantaHat className={LOGO_HAT_CLASS} />
+                )}
+              </span>
               <div>
                 <div className="font-black text-base text-black leading-tight">
                   HC Venta

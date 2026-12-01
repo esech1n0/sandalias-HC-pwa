@@ -13,7 +13,10 @@ import {
   Database,
   Building,
   CreditCard,
+  TreePine,
+  Snowflake,
 } from "lucide-react";
+import { useChristmas } from "@/lib/seasonal/useChristmas";
 import { changePasswordAction } from "@/actions/auth";
 import { updateSettingsAction } from "@/actions/settings";
 
@@ -61,6 +64,9 @@ export function SettingsManager({ initialSettings, currentUser }: SettingsManage
     message: string;
   }>({ type: null, message: "" });
   const [savingSettings, setSavingSettings] = useState(false);
+
+  // Decoración navideña (preferencia por dispositivo)
+  const christmas = useChristmas();
 
   // Theme state
   const [activeTheme, setActiveTheme] = useState<"light" | "dark">("light");
@@ -406,6 +412,47 @@ export function SettingsManager({ initialSettings, currentUser }: SettingsManage
             Modo Oscuro
           </button>
         </div>
+      </div>
+
+      {/* Tarjeta: Decoración Navideña */}
+      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
+            <TreePine className="w-5 h-5 text-[#cfd500]" />
+            <h2 className="font-black text-base text-slate-800 dark:text-slate-100">
+              Decoración Navideña
+            </h2>
+          </div>
+          <span
+            className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap ${
+              christmas.enabled
+                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+            }`}
+          >
+            {christmas.enabled ? "Activada" : "Desactivada"}
+          </span>
+        </div>
+
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Muestra nieve, gorro navideño en el logo y luces en el encabezado del 1 de diciembre al
+          6 de enero. Es solo visual: no afecta ventas, inventario, caja ni reportes. La
+          preferencia se guarda en este dispositivo.
+          {!christmas.inSeason && " Fuera de temporada las decoraciones no se muestran aunque estén activadas."}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => christmas.setEnabled(!christmas.enabled)}
+          className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm ${
+            christmas.enabled
+              ? "bg-black text-[#cfd500] hover:bg-slate-800"
+              : "bg-[#cfd500] text-black hover:brightness-105"
+          }`}
+        >
+          <Snowflake className="w-4 h-4" />
+          {christmas.enabled ? "Quitar diseño navideño" : "Activar diseño navideño"}
+        </button>
       </div>
 
       {/* Tarjeta: Seguridad y Contraseña */}
