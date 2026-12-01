@@ -37,6 +37,9 @@ export default async function ConsultasPage() {
             total: Number(s.total),
             totalCost: isEmployee ? 0 : Number(s.totalCost),
             grossProfit: isEmployee ? 0 : Number(s.grossProfit),
+            cardCommissionRate: Number(s.cardCommissionRate),
+            cardCommissionAmount: Number(s.cardCommissionAmount),
+            netReceivedAmount: s.netReceivedAmount !== null ? Number(s.netReceivedAmount) : null,
             createdAt: s.createdAt.toISOString(),
             items: s.items.map((i) => ({
               ...i,
@@ -54,6 +57,9 @@ export default async function ConsultasPage() {
               amount: Number(p.amount),
               receivedAmount: p.receivedAmount !== null ? Number(p.receivedAmount) : null,
               changeGiven: p.changeGiven !== null ? Number(p.changeGiven) : null,
+              commissionRate: p.commissionRate !== null ? Number(p.commissionRate) : null,
+              commissionAmount: p.commissionAmount !== null ? Number(p.commissionAmount) : null,
+              netAmount: p.netAmount !== null ? Number(p.netAmount) : null,
             })),
             user: s.user ? { name: s.user.name, username: s.user.username } : null,
           }))}
