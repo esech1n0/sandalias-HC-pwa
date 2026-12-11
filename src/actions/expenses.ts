@@ -32,7 +32,7 @@ export async function createExpenseAction(formData: FormData) {
   const amount = parseInput(positiveMoneySchema, parseFloat(formData.get("amount")?.toString() || "0"));
   const paymentMethod: PaymentMethod = parseInput(
     paymentMethodSchema,
-    formData.get("paymentMethod")?.toString() || "CASH"
+    formData.get("paymentMethod")?.toString() || ""
   );
   const description = formData.get("description")?.toString() || null;
 
@@ -79,7 +79,7 @@ export async function updateExpenseAction(id: string, formData: FormData) {
   const amount = parseInput(positiveMoneySchema, parseFloat(formData.get("amount")?.toString() || "0"));
   const paymentMethod: PaymentMethod = parseInput(
     paymentMethodSchema,
-    formData.get("paymentMethod")?.toString() || "CASH"
+    formData.get("paymentMethod")?.toString() || ""
   );
   const description = formData.get("description")?.toString() || null;
 

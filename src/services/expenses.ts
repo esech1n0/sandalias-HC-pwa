@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { lockCashRegister, lockOpenCashRegister } from "@/lib/db/locks";
-import { PaymentMethod } from "@/generated/prisma/client";
+import { PaymentMethod, type Prisma } from "@/generated/prisma/client";
 import { parseExpenseDate } from "@/lib/expenses/date";
+import { planExpenseCashUpdate } from "@/lib/expenses/cash";
 
 export interface CreateExpenseInput {
   concept: string;
@@ -59,7 +60,7 @@ export async function createExpense(input: CreateExpenseInput) {
           cashRegisterId: openRegister.id,
           type: "EXPENSE",
           amount: input.amount,
-          reason: `Gasto: ${concept} (${input.category})`,
+          reason: expenseMovementReason(concept, input.category),
           userId: input.userId,
         },
       });
@@ -92,27 +93,95 @@ export async function updateExpense(input: UpdateExpenseInput) {
       throw new Error("Gasto no encontrado.");
     }
 
-    // Si el gasto estaba vinculado a una caja abierta y cambió el monto o método de pago
-    if (existing.cashRegisterId) {
+    // Caja en la que se descontó el gasto (solo aplica a gastos en efectivo)
+    let linkedRegister: { id: string; status: "OPEN" | "CLOSED" } | null = null;
+    if (existing.paymentMethod === "CASH" && existing.cashRegisterId) {
       await lockCashRegister(tx, existing.cashRegisterId);
-      const register = await tx.cashRegister.findUnique({
+      linkedRegister = await tx.cashRegister.findUnique({
         where: { id: existing.cashRegisterId },
+        select: { id: true, status: true },
+      });
+    }
+
+    const plan = planExpenseCashUpdate({
+      oldMethod: existing.paymentMethod,
+      oldAmount: Number(existing.amount),
+      linkedRegisterStatus: linkedRegister?.status ?? null,
+      newMethod: input.paymentMethod,
+      newAmount: input.amount,
+    });
+
+    if (plan.kind === "blocked") {
+      throw new Error(plan.reason);
+    }
+
+    const newReason = expenseMovementReason(concept, input.category);
+    let cashRegisterId = existing.cashRegisterId;
+
+    if ((plan.kind === "adjust" || plan.kind === "detach") && linkedRegister) {
+      const movement = await findExpenseCashMovement(tx, {
+        cashRegisterId: linkedRegister.id,
+        amount: Number(existing.amount),
+        reason: expenseMovementReason(existing.concept, existing.category),
+        createdAt: existing.createdAt,
       });
 
-      if (register && register.status === "OPEN") {
-        const oldCash = existing.paymentMethod === "CASH" ? Number(existing.amount) : 0;
-        const newCash = input.paymentMethod === "CASH" ? input.amount : 0;
-        const diff = newCash - oldCash;
-
-        if (diff !== 0) {
+      if (plan.kind === "adjust") {
+        if (movement) {
+          await tx.cashMovement.update({
+            where: { id: movement.id },
+            data: { amount: input.amount, reason: newReason },
+          });
+        }
+        if (plan.diff !== 0) {
           await tx.cashRegister.update({
-            where: { id: register.id },
+            where: { id: linkedRegister.id },
             data: {
-              expensesCashTotal: { increment: diff },
-              expectedCash: { decrement: diff },
+              expensesCashTotal: { increment: plan.diff },
+              expectedCash: { decrement: plan.diff },
             },
           });
         }
+      } else {
+        if (movement) {
+          await tx.cashMovement.delete({ where: { id: movement.id } });
+        }
+        await tx.cashRegister.update({
+          where: { id: linkedRegister.id },
+          data: {
+            expensesCashTotal: { decrement: plan.refund },
+            expectedCash: { increment: plan.refund },
+          },
+        });
+        cashRegisterId = null;
+      }
+    }
+
+    if (plan.kind === "attach") {
+      await lockOpenCashRegister(tx);
+      const openRegister = await tx.cashRegister.findFirst({
+        where: { status: "OPEN" },
+      });
+      if (openRegister) {
+        await tx.cashMovement.create({
+          data: {
+            cashRegisterId: openRegister.id,
+            type: "EXPENSE",
+            amount: plan.amount,
+            reason: newReason,
+            userId: existing.userId,
+          },
+        });
+        await tx.cashRegister.update({
+          where: { id: openRegister.id },
+          data: {
+            expensesCashTotal: { increment: plan.amount },
+            expectedCash: { decrement: plan.amount },
+          },
+        });
+        cashRegisterId = openRegister.id;
+      } else {
+        cashRegisterId = null;
       }
     }
 
@@ -125,11 +194,39 @@ export async function updateExpense(input: UpdateExpenseInput) {
         date: expenseDate,
         paymentMethod: input.paymentMethod,
         description: input.description?.trim() || null,
+        cashRegisterId,
       },
     });
 
     return updated;
   });
+}
+
+function expenseMovementReason(concept: string, category: string) {
+  return `Gasto: ${concept} (${category})`;
+}
+
+/**
+ * El movimiento de caja no guarda el id del gasto: se ubica por caja, tipo, motivo y
+ * monto, y entre los candidatos se elige el creado más cerca del gasto.
+ */
+async function findExpenseCashMovement(
+  tx: Prisma.TransactionClient,
+  where: { cashRegisterId: string; amount: number; reason: string; createdAt: Date }
+) {
+  const candidates = await tx.cashMovement.findMany({
+    where: {
+      cashRegisterId: where.cashRegisterId,
+      type: "EXPENSE",
+      amount: where.amount,
+      reason: where.reason,
+    },
+  });
+  if (candidates.length === 0) return null;
+  const target = where.createdAt.getTime();
+  return candidates.reduce((best, m) =>
+    Math.abs(m.createdAt.getTime() - target) < Math.abs(best.createdAt.getTime() - target) ? m : best
+  );
 }
 
 export async function getExpenses(limit: number = 50) {

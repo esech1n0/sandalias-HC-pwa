@@ -72,7 +72,7 @@ export async function payScheduledExpenseAction(formData: FormData) {
   const scheduledExpenseId = formData.get("scheduledExpenseId")?.toString() || "";
   const paymentMethod: PaymentMethod = parseInput(
     paymentMethodSchema,
-    formData.get("paymentMethod")?.toString() || "CASH"
+    formData.get("paymentMethod")?.toString() || ""
   );
   const paymentDate = formData.get("paymentDate")?.toString() || null;
   const description = formData.get("description")?.toString() || null;
