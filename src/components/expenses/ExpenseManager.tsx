@@ -98,7 +98,7 @@ export function ExpenseManager({
   const [category, setCategory] = useState(availableCategories[0] || "Servicios (Luz / Agua)");
   const [customCategory, setCustomCategory] = useState("");
   const [amount, setAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("CASH");
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [description, setDescription] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -133,7 +133,7 @@ export function ExpenseManager({
 
   // Modal para Confirmar Pago de Gasto Programado
   const [payingScheduled, setPayingScheduled] = useState<ScheduledExpenseItem | null>(null);
-  const [payMethod, setPayMethod] = useState("CASH");
+  const [payMethod, setPayMethod] = useState("");
   const [payDate, setPayDate] = useState(getTodayDateString());
   const [payNotes, setPayNotes] = useState("");
   const [isPayingSubmitting, setIsPayingSubmitting] = useState(false);
@@ -199,6 +199,7 @@ export function ExpenseManager({
       setAmount("");
       setDescription("");
       setCustomCategory("");
+      setPaymentMethod("");
       if (isOther) {
         setCategory(availableCategories[0] || "Servicios (Luz / Agua)");
       }
@@ -500,14 +501,23 @@ export function ExpenseManager({
                 </label>
                 <select
                   name="paymentMethod"
+                  required
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-semibold"
                 >
+                  <option value="" disabled>
+                    Selecciona cómo se pagó
+                  </option>
                   <option value="CASH">Efectivo (Descuenta de Caja Abierta)</option>
                   <option value="CARD">Tarjeta (Banco)</option>
                   <option value="TRANSFER">Transferencia (Banco)</option>
                 </select>
+                {paymentMethod === "CASH" && (
+                  <p className="mt-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                    Se descontará del efectivo de la caja abierta.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -537,7 +547,7 @@ export function ExpenseManager({
 
           {/* Historial de Gastos Pagados */}
           <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 flex flex-col">
-            <h2 className="text-base font-black mb-4">Historial de Gastos Efectivos</h2>
+            <h2 className="text-base font-black mb-4">Historial de Gastos Pagados</h2>
 
             {expenses.length === 0 ? (
               <div className="py-12 text-center text-slate-400 text-sm">
@@ -977,7 +987,7 @@ export function ExpenseManager({
                                     setPayingScheduled(s);
                                     setPayDate(getTodayDateString());
                                     setPayNotes(s.notes || "");
-                                    setPayMethod("CASH");
+                                    setPayMethod("");
                                   }}
                                   className="px-2.5 py-1 rounded-lg text-black font-black text-[11px] shadow-xs hover:brightness-105 active:scale-95 transition-all cursor-pointer"
                                   style={{ backgroundColor: "#cfd500" }}
@@ -1069,14 +1079,23 @@ export function ExpenseManager({
                   Método de Pago *
                 </label>
                 <select
+                  required
                   value={payMethod}
                   onChange={(e) => setPayMethod(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-semibold"
                 >
+                  <option value="" disabled>
+                    Selecciona cómo se pagó
+                  </option>
                   <option value="CASH">Efectivo (Descuenta de Caja Abierta)</option>
                   <option value="CARD">Tarjeta (Banco)</option>
                   <option value="TRANSFER">Transferencia (Banco)</option>
                 </select>
+                {payMethod === "CASH" && (
+                  <p className="mt-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                    Se descontará del efectivo de la caja abierta.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -1359,10 +1378,13 @@ export function ExpenseManager({
                   onChange={(e) => setEditPaymentMethod(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-semibold"
                 >
-                  <option value="CASH">Efectivo</option>
-                  <option value="CARD">Tarjeta</option>
-                  <option value="TRANSFER">Transferencia</option>
+                  <option value="CASH">Efectivo (Descuenta de Caja Abierta)</option>
+                  <option value="CARD">Tarjeta (Banco)</option>
+                  <option value="TRANSFER">Transferencia (Banco)</option>
                 </select>
+                <p className="mt-1 text-[10px] font-semibold text-slate-500">
+                  Al cambiar el método o el monto se corrige la caja abierta. Si la caja donde se descontó ya está cerrada, no se podrá cambiar.
+                </p>
               </div>
 
               <div>
